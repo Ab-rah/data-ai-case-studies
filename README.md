@@ -11,6 +11,8 @@ architecture-level case studies of those systems — the problem, the design,
 the trade-offs, and what I'd do next — written so a hiring manager, a client,
 or a fellow engineer can judge how I think and build.
 
+[Project guide and source map](./project.md)
+
 ## Case studies
 
 | # | Case study | What it shows |
@@ -47,3 +49,27 @@ repositories on my profile show the product and front-end side of that arc;
 these case studies show the platform side.
 
 📫 Reach me via my GitHub profile, [github.com/Ab-rah](https://github.com/Ab-rah).
+
+## Repository structure
+
+```mermaid
+flowchart TD
+    A["Case study index"] --> B["Six design narratives"]
+    B --> C["Data and extraction systems"]
+    B --> D["AI and retrieval systems"]
+    style B fill:#164e63,color:#fff,stroke:#0891b2
+```
+
+## Reader guide
+
+```mermaid
+flowchart TD
+    A(["Choose a system design question"]) --> B["Read the closest case study"]
+    B --> C{"Need retrieval context?"}
+    C -->|Yes| D["Compare SQL and document grounding"]
+    C -->|No| E["Trace ingestion and delivery instead"]
+    style A fill:#164e63,color:#fff,stroke:#0891b2
+    style C fill:#fef3c7,color:#78350f,stroke:#b45309
+```
+
+**Suggested check** — Compare the source of truth, the validation step and the failure cost across two cases. Treat the diagrams as design accounts, not deployment manifests.
