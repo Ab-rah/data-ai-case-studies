@@ -1,0 +1,9 @@
+flowchart TD
+    A["Approved snapshot and target schema"] --> B["Normalise page and structured payloads"]
+    B --> C["Resolve fields and record provenance"]
+    C --> D["Compile accessors and record unresolved fields"]
+    D --> E["Replay on another snapshot"]
+    E --> F{"Expected fields present?"}
+    F -->|Yes| G["Inspect values and types"]
+    F -->|No| H["Report drift and revisit extraction"]
+    G --> I["Return records with evidence"]

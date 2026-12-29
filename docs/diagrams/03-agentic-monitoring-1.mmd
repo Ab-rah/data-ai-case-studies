@@ -1,0 +1,10 @@
+flowchart TD
+    A["File arrival and retry state"] --> E["Proposed observation contract"]
+    B["Database freshness"] --> E
+    C["Log events"] --> E
+    D["Document or image quality"] --> E
+    E --> F{"Expected evidence present?"}
+    F -->|No| G["Record an unknown or missing signal"]
+    F -->|Yes| H["Compare with expectation"]
+    G --> I["Process report for review"]
+    H --> I

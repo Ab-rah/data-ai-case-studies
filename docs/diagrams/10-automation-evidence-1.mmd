@@ -1,0 +1,7 @@
+flowchart TD
+    A["Mailbox, workbook or filing"] --> B["Select source by date or status"]
+    B --> C["Extract identifiers and event fields"]
+    C --> D{"Evidence matches the source?"}
+    D -->|No| E["Review original row or passage"]
+    D -->|Yes| F["Prepare workbook or attachment"]
+    F --> G["Delivery and processing status"]

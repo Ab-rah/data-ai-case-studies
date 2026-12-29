@@ -1,75 +1,32 @@
-# Data & AI Platform Case Studies
+# Data and AI engineering case studies
 
-I'm **Abdhul Rahim Sheikh M**, a senior software engineer working on data
-platforms and applied AI: ingestion and ETL pipelines, search and retrieval
-systems, and the AI features that sit on top of them — plus the full-stack
-products that put them in front of users.
+I build systems that turn files, documents and operational records into answers people can check. These studies follow the decisions that affect correctness, from choosing a table to preserving the last digit on a scanned page.
 
-Most of the systems that define my senior work run inside organisations, so
-their code isn't public. This repository is the next best thing: honest,
-architecture-level case studies of those systems — the problem, the design,
-the trade-offs, and what I'd do next — written so a hiring manager, a client,
-or a fellow engineer can judge how I think and build.
+## Find a case study
 
-[Project guide and source map](./project.md)
+| Study | Engineering question |
+| --- | --- |
+| [01 · Permission-scoped natural language to SQL](case-studies/01-nl-to-sql.md) | What can a cache reuse when permissions and data change? |
+| [02 · Three retrieval systems, three ways to select evidence](case-studies/02-enterprise-rag-pii-masking.md) | When should retrieval favour a summary, an exact entity or an eligible profile? |
+| [03 · Agentic monitoring kit · design and evidence](case-studies/03-agentic-monitoring.md) | Which observations distinguish a late file from a failed process? **Design study.** |
+| [04 · Daily reference files, Parquet partitions and subscription APIs](case-studies/04-reference-data-platform-parquet.md) | Which queries use the Parquet lake and which go to MySQL? |
+| [05 · Compiling web extraction from field provenance](case-studies/05-web-extraction-platform.md) | How can a field locator become a reusable extractor, and when should it be rejected? |
+| [06 · Voice verification · state-machine design](case-studies/06-ai-voice-verification-agent.md) | How should a call distinguish a negative response from an interrupted attempt? **Design study.** |
+| [07 · Preserving text from scanned spreads to OCR columns](case-studies/07-document-image-quality.md) | Can we change a crop score without moving a single pixel? |
+| [08 · When a support answer promises too much](case-studies/08-policy-claim-checking.md) | When should a model leave a claim unresolved? |
+| [09 · From a cart snapshot to an order](case-studies/09-checkout-consistency.md) | What happens when two shoppers request the last unit? |
+| [10 · Operational automation from source to delivery](case-studies/10-automation-evidence.md) | How can an operator distinguish a parsed event from a delivered report? |
 
-## Case studies
+## How the projects connect
 
-| # | Case study | What it shows |
-| --- | --- | --- |
-| 01 | [Permission-Scoped NL-to-SQL](case-studies/01-nl-to-sql.md) | Letting non-technical users query a database in plain English without giving a language model unrestricted access to it |
-| 02 | [One Reusable RAG Platform, Three Deployments](case-studies/02-enterprise-rag-pii-masking.md) | The same retrieval architecture over enterprise documents (PII masked before the LLM layer, self-hosted model option), client-intelligence data, and people search |
-| 03 | [Agentic Monitoring Kit](case-studies/03-agentic-monitoring.md) | Agents that watch databases, files, logs and text, flag issues, and produce process reports |
-| 04 | [Reference-Data Platform — Daily Files to Subscription APIs](case-studies/04-reference-data-platform-parquet.md) | ~25 daily file offerings (largest ~2 GB/day) migrated by a separate service into a Hive-partitioned Parquet lake and served per client through an authenticated API — one config-driven converter and query surface for all offerings |
-| 05 | [Provenance-Compiled Web Extraction](case-studies/05-web-extraction-platform.md) | Web extraction where every value carries its provenance, and traced extractions compile into deterministic, zero-model-call extractors |
-| 06 | [AI Voice Verification Agent](case-studies/06-ai-voice-verification-agent.md) | An AI calling agent that verifies employees over the phone using DTMF/IVR flows |
+![data-ai-case-studies — How the projects connect](docs/diagrams/readme-1.png)
 
-## How to read these
+[Open full-size diagram](docs/diagrams/readme-1.png) · [Mermaid source](docs/diagrams/readme-1.mmd)
 
-- **Architecture first.** Each study leads with the problem and a diagram,
-  then the design decisions that mattered and what they cost.
-- **Outcomes are qualitative.** Where a number is stated, it's one I can
-  stand behind; otherwise I describe the effect rather than inventing a
-  metric.
-- **Details are generalised.** These systems were built for employers and
-  clients, so organisation, product and client names are omitted and some
-  specifics are described at capability level. The engineering is described
-  as built.
-- **Code is available on request** for the parts that are mine to share, and
-  I'm happy to walk through any of these designs in depth — including the
-  parts that didn't work first time.
+These are related engineering problems across separate systems. The map groups topics and does not imply runtime dependencies.
 
-## The through-line
+## Reading the evidence
 
-Data is my core platform: scraping and ingestion through to delivery via
-APIs, databases and files; converting stored data into fast, queryable
-formats; and now using AI — retrieval, natural-language querying, voice
-agents, monitoring agents — to get decisions out of that data. The public
-repositories on my profile show the product and front-end side of that arc;
-these case studies show the platform side.
+Studies 03 and 06 preserve designs from the original accounts. Their complete runtimes were unavailable for verification. The other studies describe implementation paths and identify proposed checks separately. File volumes in study 04 are reported context. Client data, internal locations and credentials are omitted.
 
-📫 Reach me via my GitHub profile, [github.com/Ab-rah](https://github.com/Ab-rah).
-
-## Repository structure
-
-```mermaid
-flowchart TD
-    A["Case study index"] --> B["Six design narratives"]
-    B --> C["Data and extraction systems"]
-    B --> D["AI and retrieval systems"]
-    style B fill:#164e63,color:#fff,stroke:#0891b2
-```
-
-## Reader guide
-
-```mermaid
-flowchart TD
-    A(["Choose a system design question"]) --> B["Read the closest case study"]
-    B --> C{"Need retrieval context?"}
-    C -->|Yes| D["Compare SQL and document grounding"]
-    C -->|No| E["Trace ingestion and delivery instead"]
-    style A fill:#164e63,color:#fff,stroke:#0891b2
-    style C fill:#fef3c7,color:#78350f,stroke:#b45309
-```
-
-**Suggested check** — Compare the source of truth, the validation step and the failure cost across two cases. Treat the diagrams as design accounts, not deployment manifests.
+[Project guide](project.md) · [GitHub profile](https://github.com/Ab-rah)

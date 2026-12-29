@@ -1,0 +1,11 @@
+flowchart TD
+    A["FTP folders and dated files"] --> B{"File present and stable?"}
+    B -->|No| C["Persist retry state"]
+    C -.-> A
+    B -->|Yes| D["Read delimited rows with pandas"]
+    D --> E["Write Snappy Parquet with PyArrow"]
+    E --> F["Offering / year / date"]
+    F --> G["DuckDB filters and CSV export"]
+    H["Portal and subscribed clients"] --> I["ASP.NET Core API"]
+    I --> J["MySQL stored procedures"]
+    J --> K["Dividend and option data"]

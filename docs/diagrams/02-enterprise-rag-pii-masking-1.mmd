@@ -1,0 +1,13 @@
+flowchart TD
+    A["What must the answer establish?"] --> B["Document evidence"]
+    A --> C["Client identity"]
+    A --> D["Candidate eligibility"]
+    B --> E["Knowledge base scope and query type"]
+    E --> F["Overview summaries or ranked chunks"]
+    F --> G["Mask context and question"]
+    G --> H["Generate and restore streamed text"]
+    C --> I["CRM sync and entity anchors"]
+    I --> J["Hybrid evidence and client context"]
+    D --> K["FAISS nearest profiles"]
+    K --> L["Filter structured constraints"]
+    L --> M["Local generation or template"]

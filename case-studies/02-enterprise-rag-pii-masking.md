@@ -1,162 +1,44 @@
-# One Reusable RAG Platform, Three Deployments
+# Three retrieval systems, three ways to select evidence
 
-*The same retrieval architecture, deployed three times over three very
-different corpora: enterprise documents, client-intelligence data, and
-people records. The corpus and the access rules change per deployment;
-the platform underneath doesn't.*
-
-## Problem
-
-"Chat with your data" sounds like one product, but every corpus brings its
-own constraints. Enterprise documents contain exactly the material you
-least want leaving the building — names, organisations, sensitive
-entities. Client-intelligence data lives in spreadsheets and CRM records
-and needs answers anchored to specific clients, with reasoning a user can
-inspect. People search needs the closest-matching employees for a
-skill/experience query, where structured constraints matter as much as
-semantic similarity.
-
-Building three separate chatbots would mean solving ingestion, retrieval,
-access control and evidence three times. The design goal was the opposite:
-**one reusable RAG platform, with per-deployment configuration** — data
-source, chunking strategy, access model and generation backend — so each
-new corpus is a deployment, not a rewrite.
-
-## My role
-
-I built the platform end to end and its deployments: the FastAPI retrieval
-backend, the ingestion pipelines, the hybrid retrieval and reranking
-layer, the NER-based masking stage, the multi-backend generation layer
-(including the self-hosted in-house LLM path), and the React/Next.js chat
-frontends with knowledge-base management and admin surfaces.
-
-## The three deployments
-
-| | Enterprise documents | Client intelligence | People search |
-| --- | --- | --- | --- |
-| **Corpus** | PDF · Word · Excel/CSV · text documents | Excel/CRM client records | Employee/people records |
-| **Question shape** | "What does our documentation say about X?" | "What do we know about this client?" | "Find people with these skills/experience" |
-| **Retrieval emphasis** | Hybrid vector + BM25, reranked | Anchored entity search with explainability | Semantic match + structured constraint extraction |
-| **Access model** | Owner/shared knowledge bases | Client-scoped knowledge layer | Internal HR-facing search |
-| **Generation** | Hosted or self-hosted LLM, PII masked before the model | Same platform backends | Local LLM with template fallback |
+A question about a document, a client name and a minimum experience requirement all sound like searches. They need different definitions of a match. I used the same retrieval principles across three implementations with distinct storage and generation paths.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    subgraph Deployments["Per-deployment data"]
-        DOC[Enterprise documents<br/>PDF · Word · Excel/CSV · text]
-        CRM[Client data<br/>Excel · CRM records]
-        PPL[People records<br/>skills · experience]
-    end
-    subgraph Platform["Shared RAG platform"]
-        PARSE[Format-aware parsing] --> CHUNK[Content-matched chunking<br/>semantic · row-focused · table/QA]
-        CHUNK --> QF[Chunk quality filter]
-        QF --> EMB[Embeddings]
-        EMB --> VEC[(Vector store<br/>one collection per knowledge base)]
-        QF --> META[(Document & chunk store)]
-        API[FastAPI service<br/>JWT · owner/shared access] --> MASK[NER PII masking<br/>before the LLM layer]
-        MASK --> RET[Hybrid retrieval<br/>vector + BM25, rank fusion]
-        RET --> VEC
-        RET --> META
-        RET --> RERANK[Cross-encoder reranking]
-        RERANK --> GEN{Answer backend}
-        GEN --> HOSTED[Hosted LLM]
-        GEN --> LOCAL[Self-hosted / local LLM<br/>template fallback]
-        HOSTED --> ANS[Answer + evidence chunks]
-        LOCAL --> ANS
-        ANS --> HIST[Persisted chat history<br/>with sources]
-    end
-    DOC --> PARSE
-    CRM --> PARSE
-    PPL --> PARSE
-    U[Authenticated user] --> API
-    ADMIN[Admin console<br/>usage · model config · logs] --> API
-```
+![02-enterprise-rag-pii-masking — Architecture](../docs/diagrams/02-enterprise-rag-pii-masking-1.png)
 
-## What is shared, what differs
+[Open full-size diagram](../docs/diagrams/02-enterprise-rag-pii-masking-1.png) · [Mermaid source](../docs/diagrams/02-enterprise-rag-pii-masking-1.mmd)
 
-**Shared platform:** format-aware ingestion, content-matched chunking with
-a quality filter, embeddings and per-knowledge-base vector collections,
-hybrid retrieval with rank fusion and cross-encoder reranking, the masking
-stage in the query path, interchangeable generation backends, evidence
-returned with every answer, persisted history with sources, and the admin
-surface (usage analytics, model configuration, feedback, logs, and a
-startup consistency check between the document and vector stores).
+## Documents · preserve the evidence boundary
 
-**Per deployment:** the corpus and its parser configuration; the chunking
-strategy (semantic for narrative documents, row-focused for tabular
-Excel/CRM data, record-focused for people profiles); the access model
-(owner/shared knowledge bases for documents, client scoping for the
-intelligence layer, internal-only for people search); and the generation
-posture (masked + self-hosted where policy requires it, local model with
-template fallback for people search).
+The document service separates MongoDB records from per-knowledge-base Chroma collections. PDF, spreadsheet and prose inputs use different parsing and chunking strategies. A quality filter screens chunks before indexing. Ownership and sharing determine the workspace a query can access.
 
-## Key design decisions & trade-offs
+An overview request needs breadth. The overview path selects document summaries and counts omitted documents. A targeted question takes a different route through vector retrieval, BM25 or hybrid ranking. Reciprocal rank fusion combines ranks across unlike scoring systems. The reranker can skip work when the candidates already fit the requested result count.
 
-- **Platform, not three chatbots.** The second and third deployments were
-  mostly configuration and corpus work, not new retrieval code. The cost
-  is designing for generality up front — chunking, access and backends all
-  had to be pluggable before the second corpus arrived.
-- **Mask before the model, every time.** An NER-based masker (person /
-  organisation entities) is warmed at startup and sits in the query path,
-  so sensitive entities are stripped before prompts are assembled. Masking
-  can occasionally remove context the model would have used — an acceptable
-  trade when the alternative is sensitive data leaving the boundary.
-- **Self-hosted model as a first-class backend.** Generation is abstracted
-  behind interchangeable backends: a hosted LLM where policy allows, and a
-  self-hosted in-house LLM where it doesn't. The same retrieval and
-  masking pipeline serves both, so the privacy posture is a deployment
-  choice, not a rewrite. People search runs a local model with a template
-  fallback, so answers still render if generation is unavailable.
-- **Hybrid retrieval, then rerank.** Vector search alone misses exact
-  terms (codes, names, clause numbers); keyword search alone misses
-  paraphrase. Fusing vector and BM25 results with reciprocal-rank fusion,
-  then reranking with a cross-encoder, gives recall and precision — at the
-  cost of more moving parts to tune. For people search, extracted
-  skill/experience constraints and a domain guard sit on top, so semantic
-  closeness never overrides a hard requirement.
-- **Chunking matched to content.** Prose, spreadsheets and records chunk
-  differently: semantic chunking for narrative, row-focused chunking for
-  tabular data, dedicated strategies for QA/table/PDF structures, plus a
-  quality filter that drops junk chunks before they pollute retrieval.
-- **Access model per deployment, enforced in retrieval.** Owners control
-  their collections; shared users can view and query; uploads and
-  destructive operations are owner-only. Retrieval respects the same
-  boundaries — a shared knowledge base never leaks into another team's
-  answers, and client data stays scoped to its client.
-- **Evidence with every answer.** Responses return the source chunks
-  alongside the text, and history persists them. In an enterprise setting,
-  "show me where that came from" is the feature that makes the rest usable
-  — and for client intelligence, anchored entity search with
-  explainability is what makes an answer defensible.
+**An operational failure that can look like success.** A collection can have stored chunks but no vectors. Keyword retrieval may still return plausible text. The consistency report compares the two stores, and the query service logs missing collections. It also overlaps the initial keyword-index data load with vector search when the index is cold.
 
-## Tech stack
+### Restoring names across streaming boundaries
 
-Python · FastAPI · JWT auth · MongoDB (async) · ChromaDB and FAISS vector
-stores · BM25 · sentence-transformers embeddings and cross-encoder
-reranking · spaCy NER · PyMuPDF / pdfplumber / python-docx / pandas for
-ingestion · hosted, self-hosted and local LLM backends · React/Next.js +
-TypeScript frontends
+The answer path creates a masking session from knowledge-base policy and applies it to both selected context and question. A substitute identifier can arrive in two model tokens. Restoring each piece independently would leave fragments on screen. The streaming restorer retains incomplete markers, while finalisation restores the complete response and schedules a cache write. Cached responses can arrive as a single text delta followed by the final result.
 
-## Outcomes
+This boundary matters. Masking during answer generation alone does not establish that every embedding, log, cache or auxiliary model call is redacted. Review those paths separately. The React client also has distinct source, knowledge-base and provider administration views.
 
-One platform now answers questions over enterprise documents, client
-records and people data, with the privacy and access posture each corpus
-needs: sensitive entities masked before the LLM layer, the model able to
-run entirely in-house, client answers anchored and explainable, and people
-search that respects structured constraints. New corpora onboard as
-configuration — parser, chunking, access, backend — rather than as new
-chatbot projects.
+## Client intelligence · preserve identity through updates
 
-## What I'd do next
+The CRM path builds searchable text from source records and tracks sync progress with watermarks. It filters low-quality chunks and invalidates the keyword index when knowledge-base contents change. Entity anchors help distinguish two clients with similar names. The important test is whether an update changes the evidence for the right entity without leaving its old text searchable.
 
-- Measure masking quality explicitly: precision/recall of the NER stage on
-  representative documents, with a review loop for missed entities.
-- Add retrieval evaluation per deployment (labelled question → expected
-  source sets) so chunking and fusion changes are judged on evidence, not
-  vibes.
-- Expand masking beyond NER entities to structured identifiers (account
-  numbers, emails, phone patterns) with deterministic detectors.
-- Formalise the deployment configuration into a documented schema, so
-  onboarding corpus number four is a checklist, not a conversation.
+## People search · similarity before constraints
+
+[Hira’s retrieval engine](https://github.com/Ab-rah/hira-backend/blob/HEAD/rag.py) embeds employee profiles with MiniLM and searches FAISS. The chat method defaults to five neighbours, then applies extracted constraints. A qualified sixth profile can disappear before filtering. The structured search endpoint is a useful comparison when a chat answer is unexpectedly empty.
+
+The local Ollama path can fall back to a formatted answer. The [Next.js client](https://github.com/Ab-rah/hira-ui) separates structured searches from conversational requests. This implementation does not require the document platform’s MongoDB or Chroma collections.
+
+## How I would evaluate the three paths
+
+| Test | Evidence to inspect |
+| --- | --- |
+| Revoke a shared knowledge base after a cached answer | Answer, citations and history all respect current access |
+| Rename one of two similar clients | The updated record owns the new evidence and stale text disappears |
+| Put a qualified candidate just outside the nearest five | Compare structured search with chat at two retrieval depths |
+| Split a masking marker across chunks | Concatenated visible text agrees with the final restored message |
+
+[Back to all case studies](../README.md)

@@ -1,0 +1,14 @@
+flowchart TD
+    A["Question and department"] --> B{"Valid input?"}
+    B -->|No| C["Return feedback and suggestions"]
+    B -->|Yes| D["Embed query and load allowed tables"]
+    D --> E["Rank schema candidates and load metadata"]
+    E --> F{"Reusable SQL?"}
+    F -->|Yes| G["Read stored SQL"]
+    F -->|No| H["Generate SQL with metadata"]
+    G --> I{"SQL passes current policy?"}
+    H --> I
+    I -->|No| J["Return validation error"]
+    I -->|Yes| K["Execute against MySQL"]
+    K --> L["Format results and record usage"]
+    L --> M["Answer, SQL, latency and cache status"]

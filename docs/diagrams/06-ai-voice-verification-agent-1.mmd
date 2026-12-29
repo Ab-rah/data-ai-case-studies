@@ -1,0 +1,12 @@
+flowchart TD
+    A["Proposed outbound call"] --> B{"Answered?"}
+    B -->|No| C["Record incomplete attempt"]
+    B -->|Yes| D["Explain purpose and offer assistance"]
+    D --> E{"Response type"}
+    E -->|Question| F["Clarify the current step"]
+    F --> D
+    E -->|Keypad input| G["Validate expected response"]
+    G --> H{"Complete and accepted?"}
+    H -->|Yes| I["Record confirmed outcome"]
+    H -->|No| C
+    C --> J["Review or follow-up queue"]

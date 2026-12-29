@@ -1,0 +1,10 @@
+flowchart TD
+    A["Scanned sheets"] --> B["Detect spread and locate spine"]
+    B --> C["Straighten and crop each printed page"]
+    C --> D["Propose column boxes"]
+    D --> E["Trace seams and rectify columns"]
+    E --> F["Column images and cut manifest"]
+    F --> G["Score borders, content and clipped glyphs"]
+    G --> H{"Review flag?"}
+    H -->|Yes| I["Inspect page coordinates and reason"]
+    H -->|No| J["Candidate for downstream OCR"]

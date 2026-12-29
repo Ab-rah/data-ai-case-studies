@@ -1,0 +1,9 @@
+flowchart TD
+    A["Next.js cart and checkout"] --> B["Authenticated Django request"]
+    B --> C["Atomic block and locking queries"]
+    C --> D{"Enough inventory?"}
+    D -->|No| E["Reject checkout"]
+    D -->|Yes| F["Create order and line snapshots"]
+    F --> G["Adjust stock and clear cart"]
+    G --> H["Dispatch confirmation task"]
+    H --> I["Worker attempts email delivery"]
