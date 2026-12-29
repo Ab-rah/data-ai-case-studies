@@ -16,9 +16,9 @@ or a fellow engineer can judge how I think and build.
 | # | Case study | What it shows |
 | --- | --- | --- |
 | 01 | [Permission-Scoped NL-to-SQL](case-studies/01-nl-to-sql.md) | Letting non-technical users query a database in plain English without giving a language model unrestricted access to it |
-| 02 | [Enterprise RAG with PII Masking](case-studies/02-enterprise-rag-pii-masking.md) | Document-grounded chat where sensitive data is masked before it ever reaches the LLM layer, with a self-hosted model option |
+| 02 | [One Reusable RAG Platform, Three Deployments](case-studies/02-enterprise-rag-pii-masking.md) | The same retrieval architecture over enterprise documents (PII masked before the LLM layer, self-hosted model option), client-intelligence data, and people search |
 | 03 | [Agentic Monitoring Kit](case-studies/03-agentic-monitoring.md) | Agents that watch databases, files, logs and text, flag issues, and produce process reports |
-| 04 | [Reference Data Platform — Files to Parquet](case-studies/04-reference-data-platform-parquet.md) | A full-scale migration converting ~2 GB of stored files to columnar Parquet for fast search and API serving, plus the pipelines around it |
+| 04 | [Reference-Data Platform — Daily Files to Subscription APIs](case-studies/04-reference-data-platform-parquet.md) | ~25 daily file offerings (largest ~2 GB/day) migrated by a separate service into a Hive-partitioned Parquet lake and served per client through an authenticated API — one config-driven converter and query surface for all offerings |
 | 05 | [Provenance-Compiled Web Extraction](case-studies/05-web-extraction-platform.md) | Web extraction where every value carries its provenance, and traced extractions compile into deterministic, zero-model-call extractors |
 | 06 | [AI Voice Verification Agent](case-studies/06-ai-voice-verification-agent.md) | An AI calling agent that verifies employees over the phone using DTMF/IVR flows |
 
